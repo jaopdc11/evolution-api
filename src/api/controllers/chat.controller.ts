@@ -5,6 +5,7 @@ import {
   getBase64FromMediaMessageDto,
   MarkChatUnreadDto,
   NumberDto,
+  PinMessageDto,
   PrivacySettingDto,
   ProfileNameDto,
   ProfilePictureDto,
@@ -17,6 +18,7 @@ import {
 import { InstanceDto } from '@api/dto/instance.dto';
 import { Query } from '@api/repository/repository.service';
 import { WAMonitoringService } from '@api/services/monitor.service';
+import { BadRequestException } from '@exceptions';
 import { Contact, Message, MessageUpdate } from '@prisma/client';
 
 export class ChatController {
@@ -40,6 +42,14 @@ export class ChatController {
 
   public async deleteMessage({ instanceName }: InstanceDto, data: DeleteMessage) {
     return await this.waMonitor.waInstances[instanceName].deleteMessage(data);
+  }
+
+  public async pinMessage({ instanceName }: InstanceDto, data: PinMessageDto) {
+    const instance = this.waMonitor.waInstances[instanceName];
+    if (typeof instance?.pinMessage !== 'function') {
+      throw new BadRequestException('Pinning messages is only supported on the Baileys integration');
+    }
+    return await instance.pinMessage(data);
   }
 
   public async fetchProfilePicture({ instanceName }: InstanceDto, data: NumberDto) {

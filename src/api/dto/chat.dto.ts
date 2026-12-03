@@ -102,6 +102,16 @@ export class DeleteMessage {
   remoteJid: string;
   participant?: string;
 }
+export class PinMessageDto {
+  id: string;
+  fromMe: boolean;
+  remoteJid: string;
+  participant?: string;
+  /** Seconds the pin lasts: 86400 (24h), 604800 (7d) or 2592000 (30d). Default 604800. */
+  time?: number;
+  /** true unpins instead of pinning. */
+  unpin?: boolean;
+}
 export class Options {
   delay?: number;
   presence?: WAPresence;

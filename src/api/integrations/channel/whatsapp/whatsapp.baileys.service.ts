@@ -9,6 +9,7 @@ import {
   MarkChatUnreadDto,
   NumberBusiness,
   OnWhatsAppDto,
+  PinMessageDto,
   PrivacySettingDto,
   ReadMessageDto,
   SendPresenceDto,
@@ -3820,6 +3821,17 @@ export class BaileysStartupService extends ChannelStartupService {
         markedChatUnread: false,
         message: ['An error occurred while marked unread the chat. Open a calling.', error.toString()],
       });
+    }
+  }
+
+  public async pinMessage(data: PinMessageDto) {
+    try {
+      const key = { id: data.id, fromMe: data.fromMe, remoteJid: data.remoteJid, participant: data.participant };
+      const time = (data.time ?? 604800) as 86400 | 604800 | 2592000;
+      const type = data.unpin ? proto.PinInChat.Type.UNPIN_FOR_ALL : proto.PinInChat.Type.PIN_FOR_ALL;
+      return await this.client.sendMessage(data.remoteJid, data.unpin ? { pin: key, type } : { pin: key, type, time });
+    } catch (error) {
+      throw new BadRequestException('Error while pinning message', error.toString());
     }
   }
 
